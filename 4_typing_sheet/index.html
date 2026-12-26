@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BanglaPress typing sheet</title>
+<meta name="claude:search" content="A typing sheet with 30 small cuttings from Daily Ittefaq, January to February 1971. You type the Bangla text you see under each picture, then copy all answers. Used as ground truth to measure OCR errors. Black, white and red newspaper look; also a transcription form or labelling tool.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#141414,#f2f2f2);--red:light-dark(#b3121d,#ff7a80);--soft:light-dark(#f1f1f1,#242424);--line:light-dark(#8a8a8a,#777)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+main,.in{max-width:1080px;margin:auto;padding:0 16px}button{font:600 16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--ink);background:none;color:inherit;border-radius:4px;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h1{font-size:34px;line-height:1.1;margin:20px 0 10px}ul{margin:0 0 14px;padding-left:20px}
+.bar{position:sticky;top:0;background:var(--bg);border-block:2px solid var(--ink);z-index:2}.bar .in{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:8px}
+.set[aria-pressed=true]{background:var(--ink);color:var(--bg)}#copy{background:#b3121d;border-color:#b3121d;color:#fff;margin-left:auto}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:22px 0;border-bottom:1px solid var(--line)}
+section h2{grid-column:1/-1;font-size:18px;margin:0}section img{width:100%;max-width:480px;background:#fff;display:block}
+textarea{width:100%;min-height:260px;height:100%;font:18px/1.7 "Noto Serif Bengali",serif;padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--soft);color:inherit;resize:vertical}
+.ok{color:var(--red)}#out{min-height:160px;margin:12px 0}
+@media(max-width:640px){section{grid-template-columns:minmax(0,1fr)}h1{font-size:28px}textarea{min-height:200px}}
+</style></head><body>
+<div class="in"><h1>Type what you see</h1><ul><li>Type the Bangla exactly as printed. Don't correct old spellings.</li><li>Start a new line where the picture does, and keep the hyphen if a word is split.</li><li>If you can't read a letter, type <b>?</b> in its place.</li><li>Don't use OCR or AI to fill the boxes, or the test won't be fair.</li></ul></div>
+<div class="bar"><div class="in"><span id="sets" style="display:contents"></span><span id="n" role="status"></span><button id="copy">Copy my answers</button></div></div>
+<main><div id="list"></div><p id="msg" role="status"></p><textarea id="out" readonly hidden aria-label="Your answers, ready to copy"></textarea><p>Your typing is saved in this browser only. When you finish, press Copy my answers and paste them into the chat with Claude.</p></main>
+<script>{
+const KEY='banglapress-gt-v1',$=i=>document.getElementById(i);let d={},set=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
+const count=()=>{const c=Object.values(d).filter(v=>v.trim()).length;$('n').textContent=c+' of 30 typed'};
+const p2=n=>String(n).padStart(2,'0');
+function draw(){
+ $('sets').innerHTML=[0,1,2].map(s=>`<button class="set" id="set${s}" aria-pressed="${s===set}">${s*10+1}–${s*10+10}</button>`).join('');
+ [0,1,2].forEach(s=>$('set'+s).onclick=()=>{set=s;draw();scrollTo(0,0)});
+ $('list').innerHTML=Array.from({length:10},(_,i)=>set*10+i+1).map(n=>`<section><h2><label for="t${n}">Sample ${n}</label></h2><img src="img/${p2(n)}.jpg" alt="Newspaper cutting ${n}" ${n%10>2?'loading="lazy"':''}><textarea id="t${n}" lang="bn" spellcheck="false" autocomplete="off" placeholder="এখানে লিখুন"></textarea></section>`).join('');
+ for(let n=set*10+1;n<=set*10+10;n++){const t=$('t'+n);t.value=d[n]||'';t.oninput=()=>{d[n]=t.value;save();count()}}
+ count()}
+$('copy').onclick=async()=>{const k=Object.keys(d).map(Number).filter(n=>d[n].trim()).sort((a,b)=>a-b);
+ if(!k.length){$('msg').textContent='Nothing typed yet.';$('msg').scrollIntoView({block:'center'});return}
+ const s='BanglaPress ground truth\n\n'+k.map(n=>`### ${n}\n${d[n].trim()}`).join('\n\n');
+ try{await navigator.clipboard.writeText(s);$('copy').textContent='Copied '+k.length;setTimeout(()=>$('copy').textContent='Copy my answers',2500)}
+ catch(e){$('out').hidden=false;$('out').value=s;$('out').focus();$('out').select();$('msg').textContent='Copying was blocked. Select the text below and copy it.'}};
+const start=h=>{try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}if(h&&h.d){d={...d,...h.d};set=h.set||0}draw()};
+self.claude?.hot?.snapshot?.(()=>({d,set}));
+self.claude?.hot?.ready?self.claude.hot.ready(start):start(self.claude?.hot?.data);
+}</script></body></html>
